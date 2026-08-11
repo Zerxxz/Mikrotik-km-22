@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Router Login</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #e0e0e0;
+    }
+
+    /* ---------- animated bg ---------- */
+    body {
+      background: #0a0a14;
+      position: relative;
+    }
+
+    /* base gradient layer */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 20%, rgba(79,140,247,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 70% at 90% 80%, rgba(108,92,231,0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 50% 50%, rgba(14,165,233,0.06) 0%, transparent 70%);
+      z-index: 0;
+      animation: bgShift 18s ease-in-out infinite;
+    }
+
+    /* moving orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.50;
+      z-index: 0;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .orb--1 {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, rgba(79,140,247,0.35), transparent 60%);
+      top: -10%; left: -8%;
+      animation: float1 22s ease-in-out infinite;
+    }
+    .orb--2 {
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, rgba(108,92,231,0.40), transparent 60%);
+      bottom: -12%; right: -10%;
+      animation: float2 26s ease-in-out infinite;
+    }
+    .orb--3 {
+      width: 340px; height: 340px;
+      background: radial-gradient(circle, rgba(14,165,233,0.30), transparent 60%);
+      top: 40%; left: 55%;
+      animation: float3 20s ease-in-out infinite;
+    }
+
+    @keyframes float1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(120px, 80px) scale(1.15); }
+      66% { transform: translate(40px, 160px) scale(0.90); }
+    }
+    @keyframes float2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(-140px, -90px) scale(1.10); }
+      66% { transform: translate(-60px, -140px) scale(0.88); }
+    }
+    @keyframes float3 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-100px, 70px) scale(1.20); }
+    }
+    @keyframes bgShift {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.04); }
+    }
+
+    /* subtle grid overlay */
+    .grid {
+      position: fixed; inset: 0;
+      z-index: 0; pointer-events: none;
+      opacity: 0.08;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black, transparent);
+    }
+
+    /* ---------- content ---------- */
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(18, 18, 30, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 40px 32px;
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+      animation: cardIn 0.6s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .logo { text-align: center; margin-bottom: 28px; }
+    .logo-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, #4f8cf7 0%, #6c5ce7 100%);
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(79, 140, 247, 0.25);
+      animation: pulse 3.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 10px 24px rgba(79,140,247,0.25); }
+      50% { box-shadow: 0 14px 34px rgba(79,140,247,0.45); }
+    }
+    .logo h1 {
+      font-size: 20px; font-weight: 600;
+      color: #ffffff; letter-spacing: -0.3px;
+    }
+    .logo p { font-size: 13px; color: #8a8aa0; margin-top: 4px; }
+
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 11px; font-weight: 600;
+      color: #9a9ab8;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .input-wrap {
+      position: relative;
+    }
+    .input-wrap input {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.25s cubic-bezier(.4,0,.2,1);
+    }
+    .input-wrap input:focus {
+      border-color: rgba(79, 140, 247, 0.6);
+      background: rgba(79, 140, 247, 0.05);
+      box-shadow: 0 0 0 3px rgba(79, 140, 247, 0.08);
+    }
+    .input-wrap input::placeholder { color: #4a4a62; }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #4f8cf7 0%, #6c5ce7 100%);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(.4,0,.2,1);
+      margin-top: 20px;
+      letter-spacing: 0.2px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .btn:hover::after { opacity: 1; }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(79, 140, 247, 0.35);
+    }
+    .btn:active { transform: translateY(0); }
+
+    .error {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+      animation: shake 0.4s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    #status-display {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    #status-display .label {
+      color: #7a7a96; font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600;
+    }
+    #status-display .value { color: #d0d0e4; font-weight: 500; }
+    #status-display .row { margin-bottom: 4px; }
+    #status-display .row:last-child { margin-bottom: 0; }
+
+    .spinner {
+      display: none;
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.15);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 14px auto 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 11px;
+      color: #55556a;
+      letter-spacing: 0.3px;
+    }
+    .footer span { color: #6a6a88; }
+  </style>
+</head>
+<body>
+  <!-- animated orbs -->
+  <div class="orb orb--1"></div>
+  <div class="orb orb--2"></div>
+  <div class="orb orb--3"></div>
+  <div class="grid"></div>
+
+  <div class="container">
+    <div class="card">
+      <div class="logo">
+        <div class="logo-icon">&#9881;</div>
+        <h1>RouterOS</h1>
+        <p>Network Gateway</p>
+      </div>
+
+      <div class="error" id="errorMsg">Username atau password salah.</div>
+
+      <div id="status-display">
+        <div class="row"><div class="label">IP Address</div><div class="value" id="ip-addr">--</div></div>
+        <div class="row"><div class="label">MAC Address</div><div class="value" id="mac-addr">--</div></div>
+        <div class="row"><div class="label">Uptime</div><div class="value" id="uptime">--</div></div>
+      </div>
+
+      <form id="loginForm" onsubmit="return doLogin();">
+        <div class="form-group">
+          <label>Username</label>
+          <div class="input-wrap">
+            <input type="text" id="user" name="user" placeholder="Masukkan username" autocomplete="username">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <input type="password" id="pass" name="pass" placeholder="Masukkan password" autocomplete="current-password">
+          </div>
+        </div>
+        <button type="submit" class="btn" id="submitBtn">Masuk</button>
+        <div class="spinner" id="spinner"></div>
+      </form>
+
+      <div class="timer" id="timerDisplay"></div>
+      <div class="footer">Powered by <span>MikroTik RouterOS</span> &middot; HotSpot</div>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('user')) document.getElementById('user').value = urlParams.get('user');
+
+    fetch('/connection-status', { method: 'GET', headers: { 'Accept': 'application/json' } })
+      .then(r => r.json())
+      .then(d => {
+        if (d.ip)     document.getElementById('ip-addr').textContent  = d.ip || '--';
+        if (d.mac)    document.getElementById('mac-addr').textContent = d.mac || '--';
+        if (d.uptime) document.getElementById('uptime').textContent   = d.uptime || '--';
+      })
+      .catch(() => {});
+
+    function doLogin() {
+      const user = document.getElementById('user').value.trim();
+      const pass = document.getElementById('pass').value;
+      const err  = document.getElementById('errorMsg');
+      const btn  = document.getElementById('submitBtn');
+      const spin = document.getElementById('spinner');
+
+      if (!user || !pass) {
+        err.style.display = 'block';
+        err.textContent = 'Username dan password wajib diisi.';
+        return false;
+      }
+
+      err.style.display = 'none';
+      btn.style.display = 'none';
+      spin.style.display = 'block';
+
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/login';
+      ['user','pass'].forEach(n => {
+        const i = document.createElement('input');
+        i.type = 'hidden'; i.name = n; i.value = document.getElementById(n).value;
+        form.appendChild(i);
+      });
+      document.body.appendChild(form);
+      form.submit();
+      return false;
+    }
+
+    document.getElementById('user').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('pass').focus();
+    });
+    document.getElementById('pass').addEventListener('keydown', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+
+    (function tick() {
+      const t = urlParams.get('respon-wait') || '';
+      if (!t) return;
+      let s = parseInt(t, 10) || 0;
+      const el = document.getElementById('timerDisplay');
+      const id = setInterval(() => {
+        s--;
+        if (s <= 0) { el.textContent = ''; clearInterval(id); return; }
+        el.textContent = 'Mengalihkan dalam ' + s + ' detik...';
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
